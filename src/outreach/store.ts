@@ -70,6 +70,8 @@ async function findBrokerage(db: Q, externalId: string | null, domain: string | 
  * its rows are counted and left out. People with an email also become marketing prospects, with the consent staff
  * recorded for this import (none = they cannot be emailed until consent is recorded).
  */
+export const NOT_A_NAME = /^\s*(0|pgi|keystone|ks|bf|bi|boreal( financial| risk management)?)(\s*[+&,/]\s*(pgi|keystone|ks|bf|bi|boreal))*\s*$/i;
+
 export async function importRows(
   db: Q, now: Date, rows: ImportRow[], opts: { consent?: (ConsentRecord & { consent_recorded_by?: string | null }) | null; by: string },
 ): Promise<ImportResult> {
@@ -126,7 +128,9 @@ export async function importRows(
     if (firm.removed) { out.excluded++; continue; }
     touched.add(firm.id);
 
-    const person = clean(r.contact_name, 200);
+    // KS_OPS_BRAND_NOT_A_NAME_v1 (Todd 2026-11-29) - "PGI", "PGI + Keystone" and "0" are list labels, not people.
+    const rawPerson = clean(r.contact_name, 200);
+    const person = rawPerson && !NOT_A_NAME.test(rawPerson) ? rawPerson : null;
     if (!person) continue; // a firm-only row
     const pKey = nameKey(person) || person.toLowerCase();
     const personExt = clean(r.person_id, 80);
