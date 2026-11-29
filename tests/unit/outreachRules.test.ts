@@ -74,3 +74,13 @@ describe("priority score", () => {
     expect(r.w_email).toBe(15);
   });
 });
+
+describe("list labels are not people (KS_OPS_BRAND_NOT_A_NAME_v1)", () => {
+  it("treats PGI, PGI + Keystone and 0 as no name", async () => {
+    const { NOT_A_NAME } = await import("../../src/outreach/store.js");
+    expect(NOT_A_NAME.test("PGI + Keystone")).toBe(true);
+    expect(NOT_A_NAME.test("PGI")).toBe(true);
+    expect(NOT_A_NAME.test("0")).toBe(true);
+    expect(NOT_A_NAME.test("Pat Lee")).toBe(false);
+  });
+});
