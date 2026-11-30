@@ -32,12 +32,15 @@ describe("watchlist", () => {
   it("a report replaces the file's entries; check answers with the caller's own hashes only", async () => {
     const db = fakeDb([
       [/INSERT INTO watchlist_entries/, () => ({ rows: [], rowCount: 1 })],
-      [/FROM watchlist_entries w JOIN licensees/, (p) => [{ hash: (p[0] as string[])[0], kind: "phone", brokerages: 2, reports: 3 }, { hash: "someone-else", kind: "email", brokerages: 1, reports: 1 }]],
+      [/FROM watchlist_entries w LEFT JOIN licensees/, (p) => [{ hash: (p[0] as string[])[0], kind: "phone", brokerages: 2, reports: 3 }, { hash: "someone-else", kind: "email", brokerages: 1, reports: 1 }]],
     ]);
     expect(await replaceReport(db, "L1", H("f"), [{ kind: "phone", hash: H("b") }, { kind: "email", hash: H("c") }], {} as any)).toBe(2);
     expect(db.calls[0]!.sql).toMatch(/^DELETE FROM watchlist_entries WHERE licensee_id = \$1 AND application_ref = \$2/);
     const m = await checkEntries(db, "L2", [{ kind: "phone", hash: H("b") }], {} as any);
     expect(m).toEqual([{ kind: "phone", hash: H("b"), brokerages: 2, reports: 3 }]);
-    expect(db.calls.at(-1)!.sql).toMatch(/w\.licensee_id <> \$2 AND l\.watchlist_opt_in = true/);
+    // KS_OPS_WATCHLIST_HOUSE_MEMBER_v1 - never your own entries; licensees count only once opted in, house members always.
+    expect(db.calls.at(-1)!.sql).toMatch(/coalesce\(w\.licensee_id::text, 'm:' \|\| w\.member\) <> \$2/);
+    expect(db.calls.at(-1)!.sql).toMatch(/w\.member IS NOT NULL OR l\.watchlist_opt_in = true/);
+    expect(db.calls.at(-1)!.params[1]).toBe("L2");
   });
 });
