@@ -17,7 +17,7 @@ import { machineDeps } from "../provisioning/index.js";
 import { futureGeneratedAt, storeUsageReport, usageReportSchema } from "../sync/usage.js";
 import { replaceStaffDirectory, staffDirectorySchema } from "../staffDirectory.js";
 import { registerPages } from "../meta/relay.js"; // KS_META_LEAD_ADS_v1
-import { checkEntries, checkSchema, optInSchema, replaceReport, reportSchema, setOptIn, withdraw, withdrawSchema } from "../watchlist.js";
+import { checkEntries, checkSchema, networkPepper, optInSchema, replaceReport, reportSchema, setOptIn, withdraw, withdrawSchema } from "../watchlist.js";
 
 const requestSchema = z
   .object({
@@ -297,6 +297,16 @@ export function licenseeApiRouter(deps: Deps): Router {
   );
 
   // ---- shared fraud watchlist (KS-server v9). Report and check need the licensee to have opted in.
+  // KS_OPS_WATCHLIST_HOUSE_MEMBER_v1 - the network key a licensee server hashes with, so nobody copies it by hand.
+  router.get(
+    "/:id/watchlist/config",
+    auth,
+    h(async (_req, res) => {
+      res.setHeader("Cache-Control", "no-store");
+      return res.json({ ok: true, pepper: await networkPepper(deps.db) });
+    }),
+  );
+
   router.post(
     "/:id/watchlist/opt-in",
     auth,

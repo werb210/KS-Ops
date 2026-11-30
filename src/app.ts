@@ -45,6 +45,7 @@ import { licenseePortingRouter } from "./routes/licenseePorting.js"; // KS_OPS_N
 import { opsPortingRouter } from "./routes/opsPorting.js";
 import { portingPageRouter } from "./routes/opsPortingPage.js";
 import { licenseeTvRouter, tvPairingRouter } from "./routes/tvPairing.js"; // KS_OPS_TV_PAIRING_v1
+import { bfWatchlistRouter } from "./routes/bfWatchlist.js"; // KS_OPS_WATCHLIST_HOUSE_MEMBER_v1
 
 /** KS_OPS_KEYSTONE_DOMAIN - Keystone's own website (keystonecrm.online) is always allowed on the website routes. */
 export const KEYSTONE_SITE_ORIGINS = ["https://www.keystonecrm.online", "https://keystonecrm.online"];
@@ -113,6 +114,7 @@ export function createApp(deps: Deps) {
   app.use("/api/directory", cors({ origin: "*", methods: ["GET"] }), directoryRouter(deps));
   // KS_STAFF_DIRECTORY_v1 - the apps find a staff member's brokerage from their email or mobile number.
   app.use("/api/staff-directory", cors({ origin: "*", methods: ["POST"], allowedHeaders: ["Content-Type"] }), staffDirectoryRouter(deps));
+  app.use("/api/bf/watchlist", bfWatchlistRouter(deps)); // KS_OPS_WATCHLIST_HOUSE_MEMBER_v1
   app.use("/api/licensees", licenseeApiRouter(deps), licenseeBetaRouter(deps));
   app.use("/api/licensees", licenseeTvRouter(deps)); // KS_OPS_TV_PAIRING_v1
   app.use("/api/tv", tvPairingRouter(deps));
