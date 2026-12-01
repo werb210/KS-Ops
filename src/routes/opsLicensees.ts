@@ -5,6 +5,7 @@ import { closeTestSubaccount } from "../twilio/account.js"; // KS_OPS_DELETE_TES
 import { machineDeps } from "../provisioning/index.js";
 import { z } from "zod";
 import type { Deps } from "../deps.js";
+import { isPaying } from "../billing/tools.js";
 import { actorOf } from "../auth/staff.js";
 import { createCheckout, invoicePreview, liveSubscriptionStatus, requireStripe, syncSubscription } from "../billing/billing.js";
 import { h, parseBody, PERIOD_RE, periodOf, UUID_RE } from "../lib/http.js";
@@ -105,7 +106,7 @@ export function opsLicenseesRouter(deps: Deps): Router {
             // cancelled licensee.
             // KS_OPS_MRR_PAYING_ONLY_v2 (2026-11-24) - same rule as the dashboard: only a paying subscription counts as MRR
             // (the list showed Big Brokerage at $1,194 while the dashboard said $0). The plan price stays as plan_mrr.
-            mrr: (v.status === "active" || v.status === "past_due") && (v as any).stripe_subscription_id && !(v as any).test_brokerage ? v.mrr : 0,
+            mrr: isPaying(v as any) ? v.mrr : 0, // KS_OPS_BILLING_TOOLS_v1 - paused billing is not MRR
             plan_mrr: v.mrr,
             trial: row.last_report_trial ?? null,
             plan_sync_status: v.plan_sync_status,

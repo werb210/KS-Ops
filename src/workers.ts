@@ -3,7 +3,7 @@
 import type { Deps } from "./deps.js";
 import { pendingSignupDays } from "./config.js";
 import { billOverage } from "./billing/billing.js";
-import { bodies, sendQuietly } from "./lib/email.js";
+import { resumeDueBilling, sendPaymentReminder, snapshotMrr } from "./billing/tools.js"; // KS_OPS_BILLING_TOOLS_v1
 import { periodOf, previousPeriod } from "./lib/http.js";
 import { audit } from "./licensees/repo.js";
 import { retryPendingPlanPushes } from "./sync/planPush.js";
@@ -101,29 +101,15 @@ export async function expirePendingSignups(deps: Pick<Deps, "db" | "now">): Prom
   return r.rows.length;
 }
 
-/** Reminds past-due licensees every 3 days until they pay. */
-export async function sendPastDueReminders(deps: Pick<Deps, "db" | "mailer">): Promise<number> {
+/** Reminds past-due licensees every 3 days until they pay. KS_OPS_BILLING_TOOLS_v1 - with a direct link to pay. */
+export async function sendPastDueReminders(deps: Pick<Deps, "db" | "mailer" | "stripe">): Promise<number> {
   const r = await deps.db.query(
     `UPDATE licensees SET past_due_reminder_sent_at = now()
       WHERE status = 'past_due'
         AND (past_due_reminder_sent_at IS NULL OR past_due_reminder_sent_at < now() - interval '3 days')
-      RETURNING id, company_name, contact_name, contact_email`,
+      RETURNING id, company_name, contact_name, contact_email, stripe_customer_id, past_due_since`,
   );
-  for (const l of r.rows) {
-    await sendQuietly(
-      deps.mailer,
-      {
-        to: [l.contact_email],
-        subject: `${l.company_name}: your Keystone payment did not go through`,
-        ...bodies([
-          `Hi ${l.contact_name},`,
-          `We could not collect your latest Keystone payment. Your team can keep working for now, but please update your card or pay the open invoice soon so your service is not interrupted.`,
-          `You can pay using the link in the invoice email from Stripe, or reply to this email and we will send a new link.`,
-        ]),
-      },
-      "past-due reminder",
-    );
-  }
+  for (const l of r.rows) await sendPaymentReminder(deps, l);
   return r.rows.length;
 }
 
@@ -132,6 +118,8 @@ export async function runDailyJobs(deps: Deps): Promise<void> {
     ["usage_pull", () => pullUsageForAll(deps)],
     ["overage_billing", () => billOverage(deps)],
     ["past_due_reminders", () => sendPastDueReminders(deps)],
+    ["resume_due_billing", () => resumeDueBilling(deps)], // KS_OPS_BILLING_TOOLS_v1
+    ["mrr_snapshot", () => snapshotMrr(deps)],
     ["expire_pending_signups", () => expirePendingSignups(deps)],
   ];
   for (const [name, fn] of jobs) {

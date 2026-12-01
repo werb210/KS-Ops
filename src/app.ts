@@ -12,6 +12,7 @@ import { licenseeApiRouter } from "./routes/licenseeApi.js";
 import { opsAuthRouter } from "./routes/opsAuth.js";
 import { opsLicenseesRouter } from "./routes/opsLicensees.js";
 import { opsSupportRouter } from "./routes/opsSupport.js";
+import { opsBillingRouter } from "./routes/opsBilling.js"; // KS_OPS_BILLING_TOOLS_v1
 import { publicRouter } from "./routes/public.js";
 import { publicOnboardingRouter } from "./routes/publicOnboarding.js"; // KS_OPS_ONBOARDING_v1
 import { opsOnboardingRouter } from "./routes/opsOnboarding.js";
@@ -126,7 +127,7 @@ export function createApp(deps: Deps) {
   app.use("/api/ops/demo", requireStaff, presenterOpsRouter());
   // Intuit sends the browser back here without a staff token; the single-use OAuth state is the check.
   app.use("/api/ops/quickbooks/oauth/callback", qboCallbackRouter(deps));
-  app.use("/api/ops", requireStaff, opsLicenseesRouter(deps), opsSupportRouter(deps), opsQuickbooksRouter(deps), opsTrialsRouter(deps), opsBetaRouter(deps), opsProvisioningRouter(deps));
+  app.use("/api/ops", requireStaff, opsLicenseesRouter(deps), opsSupportRouter(deps), opsQuickbooksRouter(deps), opsTrialsRouter(deps), opsBetaRouter(deps), opsProvisioningRouter(deps), opsBillingRouter(deps));
   app.use("/api/ops", requireStaff, opsKbRouter(deps)); // KS_OPS_KB_v1
   app.use("/api/ops", requireStaff, opsRoadmapRouter(deps)); // KS_OPS_ROADMAP_v1
   app.use("/api/ops", requireStaff, opsOnboardingRouter(deps)); // KS_OPS_ONBOARDING_v1 - sign-up team and licence agreement

@@ -2,6 +2,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { Deps } from "../deps.js";
+import { isPaying } from "../billing/tools.js";
 import { actorOf } from "../auth/staff.js";
 import { bodies, sendQuietly } from "../lib/email.js";
 import { h, parseBody, UUID_RE } from "../lib/http.js";
@@ -220,7 +221,7 @@ export function opsSupportRouter(deps: Deps): Router {
         // KS_OPS_MRR_PAYING_ONLY_v1 (Todd, 2026-11-19: "we have no live KS clients yet") - MRR is what real customers pay:
         // active or past-due, with a Stripe subscription, and not a test brokerage. Staff-created demo licensees
         // (no subscription) showed $1,194 with no paying client.
-        if ((l.status === "active" || l.status === "past_due") && l.stripe_subscription_id && !(l as { test_brokerage?: boolean }).test_brokerage) mrr += mrrOf(l);
+        if (isPaying(l)) mrr += mrrOf(l); // KS_OPS_BILLING_TOOLS_v1 - paused billing is not MRR
         if (l.status === "trial") trials += 1;
       }
       res.json({
