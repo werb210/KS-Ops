@@ -1,5 +1,5 @@
-// PGI referrals: every licensee is a referral source of the insurance partner (Boreal Insurance, BI-Server), paid a
-// referral fee of 20% of the partner's commission on each bound policy. On every plan.
+// PGI referrals: every licensee is a referral source of the insurance partner (Boreal Risk Management, BI-Server). Where
+// permitted, PGicover pays the brokerage a flat fee per qualified referral (no share of bound policies). On every plan.
 //
 // For a live licensee (trial, active, past_due) with a server address and an ops key, KS-Ops:
 //   1. POST {BI_SERVER_URL}/api/v1/bi/ks/ops/licensees  (X-BI-Keystone-Key: BI_KEYSTONE_OPS_KEY)

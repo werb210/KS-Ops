@@ -182,8 +182,9 @@ export const FEATURES: ReadonlyArray<{ key: string; label: string; plan: Plan }>
   { key: "ai_assistant", label: "AI assistant", plan: "starter" },
   // Lender packages go to each lender by email or API; lenders do not review files in the portal.
   { key: "lender_portal", label: "Lender portal (lenders keep their details and products current and send you deals they can't place)", plan: "starter" },
-  // PGI referrals to the insurance partner on every plan (20% referral fee on bound policies); same key as KS-server.
-  { key: "pgi_referrals", label: "Personal Guarantee Insurance referrals (20% referral fee)", plan: "starter" },
+  // PGI referrals to the insurance partner on every plan; same key as KS-server. KS_OPS_PGI_FLAT_FEE_v1 (2026-12-04): no
+  // 20% of bound policies; where permitted PGicover pays the brokerage a flat fee per qualified referral.
+  { key: "pgi_referrals", label: "Personal Guarantee Insurance referrals (flat fee paid by PGicover)", plan: "starter" },
   // Calls are recorded on every plan; playback is growth and up.
   // Custom fields on contacts, companies and applications, every plan (KS-server v20).
   { key: "custom_fields", label: "Custom fields", plan: "starter" },
