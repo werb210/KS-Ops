@@ -135,7 +135,7 @@ Custom fields work in lists and filters, in exports and in imports (match a spre
     category: "Lenders",
     audience: "all_staff",
     plans: [],
-    summary: "Refer clients for Personal Guarantee Insurance and earn a 20% referral fee.",
+    summary: "Refer clients for Personal Guarantee Insurance; where permitted, PGicover pays a flat referral fee.",
     body: `
 Clients who sign a personal guarantee can protect themselves with Personal Guarantee Insurance (PGI), through Keystone's insurance partner.
 
@@ -143,7 +143,7 @@ Clients who sign a personal guarantee can protect themselves with Personal Guara
 1. A client can ask for PGI on step 6 of the application, or you can refer them from the **PGI** tab on the deal.
 2. The referral goes to the insurance partner, who quotes and binds the policy.
 3. Track every referral in **PGI referrals** in the sidebar.
-4. When a policy binds, your brokerage earns a **20% referral fee**.
+4. Where permitted, your brokerage earns a **flat referral fee** for each qualified referral, paid directly by PGicover under its referral program, whether or not a policy is bound. Not available in Quebec; in Ontario only certain licensed professionals can be paid. Never give insurance advice.
 
 PGI referrals are on every plan. Keystone links your brokerage to the partner for you.
 `,
